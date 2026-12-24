@@ -253,7 +253,7 @@ th button{background:var(--gold);color:var(--dark)}
   <p>小動物來買糖葫蘆了，請你幫忙算一算。</p>
   <div class="who">
     <form id="nof"><label for="no">我是</label><input id="no" type="number" inputmode="numeric" min="1" max="99" required autocomplete="off"><span>號</span><button class="btn gold">確定</button></form>
-    <span class="big" id="me" role="status"></span><button class="plain" id="chg" hidden>換人玩</button>
+    <span class="big" id="me" role="status"></span><button class="plain" id="chg" hidden>換人玩</button><button class="plain" id="mus" aria-pressed="true">關音樂</button>
   </div>
   <div class="stall">
     <svg class="awn" id="awn" preserveAspectRatio="none" viewBox="0 0 240 20" aria-hidden="true"></svg>
@@ -324,7 +324,7 @@ const rhyme=(a,b)=>C[a]+C[b]+(a*b<10?'得':a*b==10?'一':'')+cn(a*b);
 
 /* ---- 紀錄 ---- */
 // DB.p 以座號分開存；'' 是沒填座號的人。舊版只有一份紀錄（tanghulu99），搬到 ''。
-const fresh=()=>({f:{},best:0,mute:false,zy:true,sel:[2,5],log:[]});
+const fresh=()=>({f:{},best:0,mute:false,music:true,zy:true,sel:[2,5],log:[]});
 let DB={cur:'',p:{}};
 try{const d=JSON.parse(localStorage.getItem('tanghulu99-no'));if(d&&d.p)DB=d;else{const o=JSON.parse(localStorage.getItem('tanghulu99'));if(o&&o.f)DB.p['']=o}}catch{}
 const pick=n=>{DB.cur=n;return DB.p[n]={...fresh(),...DB.p[n]}};
@@ -335,14 +335,40 @@ const st=(a,b)=>{const f=S.f[a+'x'+b];return !f?'':f.s>1?'ok':f.w?'re':''};
 
 /* ---- 聲音 ---- */
 let ac;
-const ding=ok=>{if(S.mute)return;try{ac??=new AudioContext();(ok?[660,880]:[300]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch{}};
+const au=()=>{ac??=new AudioContext();if(ac.state!='running')ac.resume().catch(()=>{});return ac};
+const ding=ok=>{if(S.mute)return;try{au();(ok?[660,880]:[300]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch{}};
 const syn=self.speechSynthesis;let vo;
 const voices=()=>{const v=syn?.getVoices()??[];vo=v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/^(zh|cmn)/i.test(x.lang)&&!/HK/i.test(x.lang));document.querySelectorAll('.voice').forEach(b=>b.hidden=!vo)};
 voices();syn?.addEventListener?.('voiceschanged',voices);
 const speak=l=>{if(!vo)return;syn.cancel();l.forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.voice=vo;u.lang=vo.lang;u.rate=.8;syn.speak(u)})};
 
+/* ---- 背景音樂 ----
+   原創曲，瀏覽器即時合成，不用音樂檔。每小節一個和弦加八個八分音符：
+   1–7 是 Do 到 Si，8、9 是高音 Do、Re，g 是低音 Sol，. 是不彈。共 16 小節（A 段、B 段），第二輪換低八度。 */
+const TUNE='C5.653.1. F6.865.3. C5.3.5635 G2..5.... C5.653.1. F6.8.9.8. G9.7.5.2. C1..5.1.. A8.8.7.6. E7.5.3... F6.6.5.4. G5.2.g... A6.7.8.3. F4.6.8.6. G5.6.7.9. G8.7.5...'.split(' ');
+const PITCH={g:67,1:72,2:74,3:76,4:77,5:79,6:81,7:83,8:84,9:86}, CHORD={C:[48,64,67],F:[41,65,69],G:[43,62,67],A:[45,60,64],E:[40,59,64]};
+const hz=m=>440*2**((m-69)/12);
+const note=(c,out,m,t,len,v,type='sine')=>{const o=c.createOscillator(),e=c.createGain();o.type=type;o.frequency.value=hz(m);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.008);e.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(e).connect(out);o.start(t);o.stop(t+len+.02)};
+const beat=(c,out,i,t,e)=>{const s=i%8,b=TUNE[(i>>3)%16],m=PITCH[b[s+1]],low=(i>>7)%2,[root,...tri]=CHORD[b[0]];
+ if(m){note(c,out,m-12*low,t,.55,.3);note(c,out,m+24-12*low,t,.09,.07)}
+ if(s==0||s==4)note(c,out,root+(s&&root<45?7:0),t,e*3.4,.26,'triangle');
+ if(s%4==2)tri.forEach(n=>note(c,out,n,t,.3,.085,'triangle'))};
+let mu=null,taste=0;
+const quiet=()=>{if(!mu)return;const{id,out}=mu;mu=null;clearInterval(id);out.gain.cancelScheduledValues(ac.currentTime);out.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>out.disconnect(),900)};
+// 只在玩遊戲時播放；切到別的分頁就停，唸口訣時變小聲
+const music=()=>{const on=S.music&&!S.mute;$('mus').textContent=on?'關音樂':'開音樂';$('mus').ariaPressed=on;
+ if(!on||document.hidden||!(G.mode&&!G.over||taste))return quiet();
+ if(mu)return;
+ try{const c=au(),out=c.createGain();out.gain.value=.3;out.connect(c.destination);const q=mu={out,i:0,t:0,vol:.3};
+  const run=()=>{const v=syn?.speaking?.07:.3;if(v!=q.vol){q.vol=v;out.gain.setTargetAtTime(v,c.currentTime,.1)}
+   if(c.state!='running')return;if(q.t<c.currentTime)q.t=c.currentTime+.06;
+   while(q.t<c.currentTime+.35){const e=30/(G.mode=='fast'?132:108);beat(c,out,q.i++,q.t,e);q.t+=e}};
+  q.id=setInterval(run,90);run()}catch{mu=null}};
+$('mus').onclick=()=>{const on=!(S.music&&!S.mute);S.music=on;if(on)S.mute=false;save();clearTimeout(taste);taste=on&&!(G.mode&&!G.over)?setTimeout(()=>{taste=0;music()},9000):0;if(G.mode&&!G.over)game();else music()};
+document.addEventListener('visibilitychange',()=>music());
+
 /* ---- 注音：Z 是單字讀音，W 是破音字和輕聲詞 ---- */
-const Z=Object.fromEntries(`糖ㄊㄤˊ 葫ㄏㄨˊ 蘆ㄌㄨˊ 零ㄌㄧㄥˊ 一ㄧ 二ㄦˋ 三ㄙㄢ 四ㄙˋ 五ㄨˇ 六ㄌㄧㄡˋ 七ㄑㄧ 八ㄅㄚ 九ㄐㄧㄡˇ 十ㄕˊ 得ㄉㄜˊ 乘ㄔㄥˊ 法ㄈㄚˇ 玩ㄨㄢˊ 遊ㄧㄡˊ 戲ㄒㄧˋ 表ㄅㄧㄠˇ 好ㄏㄠˇ 記ㄐㄧˋ 小ㄒㄧㄠˇ 秘ㄇㄧˋ 訣ㄐㄩㄝˊ 每ㄇㄟˇ 串ㄔㄨㄢˋ 都ㄉㄡ 樣ㄧㄤˋ 多ㄉㄨㄛ 就ㄐㄧㄡˋ 可ㄎㄜˇ 以ㄧˇ 用ㄩㄥˋ 按ㄢˋ 看ㄎㄢˋ 會ㄏㄨㄟˋ 怎ㄗㄣˇ 麼ㄇㄜ˙ 變ㄅㄧㄢˋ 幾ㄐㄧˇ 顆ㄎㄜ 有ㄧㄡˇ 唸ㄋㄧㄢˋ 給ㄍㄟˇ 我ㄨㄛˇ 聽ㄊㄧㄥ 來ㄌㄞˊ 當ㄉㄤ 老ㄌㄠˇ 闆ㄅㄢˇ 動ㄉㄨㄥˋ 物ㄨˋ 買ㄇㄞˇ 了ㄌㄜ˙ 請ㄑㄧㄥˇ 你ㄋㄧˇ 幫ㄅㄤ 忙ㄇㄤˊ 算ㄙㄨㄢˋ 點ㄉㄧㄢˇ 個ㄍㄜˋ 數ㄕㄨˋ 字ㄗˋ 亮ㄌㄧㄤˋ 出ㄔㄨ 它ㄊㄚ 的ㄉㄜ˙ 雙ㄕㄨㄤ 胞ㄅㄠ 胎ㄊㄞ 左ㄗㄨㄛˇ 右ㄧㄡˋ 邊ㄅㄧㄢ 黃ㄏㄨㄤˊ 色ㄙㄜˋ 那ㄋㄚˋ 排ㄆㄞˊ 口ㄎㄡˇ 連ㄌㄧㄢˊ 續ㄒㄩˋ 答ㄉㄚˊ 對ㄉㄨㄟˋ 兩ㄌㄧㄤˇ 次ㄘˋ 再ㄗㄞˋ 練ㄌㄧㄢˋ 習ㄒㄧˊ 下ㄒㄧㄚˋ 這ㄓㄜˋ 比ㄅㄧˇ 較ㄐㄧㄠˋ 快ㄎㄨㄞˋ 前ㄑㄧㄢˊ 後ㄏㄡˋ 交ㄐㄧㄠ 換ㄏㄨㄢˋ 案ㄢˋ 方ㄈㄤ 向ㄒㄧㄤˋ 格ㄍㄜˊ 裡ㄌㄧˇ 只ㄓˇ 要ㄧㄠˋ 手ㄕㄡˇ 指ㄓˇ 根ㄍㄣ 把ㄅㄚˇ 彎ㄨㄢ 尾ㄨㄟˇ 巴ㄅㄚ 和ㄏㄢˋ 是ㄕˋ 加ㄐㄧㄚ 做ㄗㄨㄛˋ 照ㄓㄠˋ 客ㄎㄜˋ 人ㄖㄣˊ 說ㄕㄨㄛ 帳ㄓㄤˋ 共ㄍㄨㄥˋ 秒ㄇㄧㄠˇ 能ㄋㄥˊ 題ㄊㄧˊ 厲ㄌㄧˋ 害ㄏㄞˋ 謝ㄒㄧㄝˋ 喔ㄛ 沒ㄇㄟˊ 關ㄍㄨㄢ 係ㄒㄧˋ 也ㄧㄝˇ 但ㄉㄢˋ 選ㄒㄩㄢˇ 先ㄒㄧㄢ 全ㄑㄩㄢˊ 部ㄅㄨˋ 最ㄗㄨㄟˋ 高ㄍㄠ 新ㄒㄧㄣ 紀ㄐㄧˋ 錄ㄌㄨˋ 離ㄌㄧˊ 開ㄎㄞ 第ㄉㄧˋ 聲ㄕㄥ 音ㄧㄣ 位ㄨㄟˋ 成ㄔㄥˊ 績ㄐㄧ 作ㄗㄨㄛˋ 者ㄓㄜˇ 張ㄓㄤ 菀ㄨㄢˇ 庭ㄊㄧㄥˊ 師ㄕ 注ㄓㄨˋ 號ㄏㄠˋ 確ㄑㄩㄝˋ 定ㄉㄧㄥˋ 過ㄍㄨㄛˋ 回ㄏㄨㄟˊ 合ㄏㄜˊ 還ㄏㄞˊ 去ㄑㄩˋ 機ㄐㄧ 掃ㄙㄠˇ 塊ㄎㄨㄞˋ 在ㄗㄞˋ 上ㄕㄤˋ 或ㄏㄨㄛˋ 平ㄆㄧㄥˊ 板ㄅㄢˇ`.split(' ').map(x=>[x[0],x.slice(1)]));
+const Z=Object.fromEntries(`樂ㄩㄝˋ 糖ㄊㄤˊ 葫ㄏㄨˊ 蘆ㄌㄨˊ 零ㄌㄧㄥˊ 一ㄧ 二ㄦˋ 三ㄙㄢ 四ㄙˋ 五ㄨˇ 六ㄌㄧㄡˋ 七ㄑㄧ 八ㄅㄚ 九ㄐㄧㄡˇ 十ㄕˊ 得ㄉㄜˊ 乘ㄔㄥˊ 法ㄈㄚˇ 玩ㄨㄢˊ 遊ㄧㄡˊ 戲ㄒㄧˋ 表ㄅㄧㄠˇ 好ㄏㄠˇ 記ㄐㄧˋ 小ㄒㄧㄠˇ 秘ㄇㄧˋ 訣ㄐㄩㄝˊ 每ㄇㄟˇ 串ㄔㄨㄢˋ 都ㄉㄡ 樣ㄧㄤˋ 多ㄉㄨㄛ 就ㄐㄧㄡˋ 可ㄎㄜˇ 以ㄧˇ 用ㄩㄥˋ 按ㄢˋ 看ㄎㄢˋ 會ㄏㄨㄟˋ 怎ㄗㄣˇ 麼ㄇㄜ˙ 變ㄅㄧㄢˋ 幾ㄐㄧˇ 顆ㄎㄜ 有ㄧㄡˇ 唸ㄋㄧㄢˋ 給ㄍㄟˇ 我ㄨㄛˇ 聽ㄊㄧㄥ 來ㄌㄞˊ 當ㄉㄤ 老ㄌㄠˇ 闆ㄅㄢˇ 動ㄉㄨㄥˋ 物ㄨˋ 買ㄇㄞˇ 了ㄌㄜ˙ 請ㄑㄧㄥˇ 你ㄋㄧˇ 幫ㄅㄤ 忙ㄇㄤˊ 算ㄙㄨㄢˋ 點ㄉㄧㄢˇ 個ㄍㄜˋ 數ㄕㄨˋ 字ㄗˋ 亮ㄌㄧㄤˋ 出ㄔㄨ 它ㄊㄚ 的ㄉㄜ˙ 雙ㄕㄨㄤ 胞ㄅㄠ 胎ㄊㄞ 左ㄗㄨㄛˇ 右ㄧㄡˋ 邊ㄅㄧㄢ 黃ㄏㄨㄤˊ 色ㄙㄜˋ 那ㄋㄚˋ 排ㄆㄞˊ 口ㄎㄡˇ 連ㄌㄧㄢˊ 續ㄒㄩˋ 答ㄉㄚˊ 對ㄉㄨㄟˋ 兩ㄌㄧㄤˇ 次ㄘˋ 再ㄗㄞˋ 練ㄌㄧㄢˋ 習ㄒㄧˊ 下ㄒㄧㄚˋ 這ㄓㄜˋ 比ㄅㄧˇ 較ㄐㄧㄠˋ 快ㄎㄨㄞˋ 前ㄑㄧㄢˊ 後ㄏㄡˋ 交ㄐㄧㄠ 換ㄏㄨㄢˋ 案ㄢˋ 方ㄈㄤ 向ㄒㄧㄤˋ 格ㄍㄜˊ 裡ㄌㄧˇ 只ㄓˇ 要ㄧㄠˋ 手ㄕㄡˇ 指ㄓˇ 根ㄍㄣ 把ㄅㄚˇ 彎ㄨㄢ 尾ㄨㄟˇ 巴ㄅㄚ 和ㄏㄢˋ 是ㄕˋ 加ㄐㄧㄚ 做ㄗㄨㄛˋ 照ㄓㄠˋ 客ㄎㄜˋ 人ㄖㄣˊ 說ㄕㄨㄛ 帳ㄓㄤˋ 共ㄍㄨㄥˋ 秒ㄇㄧㄠˇ 能ㄋㄥˊ 題ㄊㄧˊ 厲ㄌㄧˋ 害ㄏㄞˋ 謝ㄒㄧㄝˋ 喔ㄛ 沒ㄇㄟˊ 關ㄍㄨㄢ 係ㄒㄧˋ 也ㄧㄝˇ 但ㄉㄢˋ 選ㄒㄩㄢˇ 先ㄒㄧㄢ 全ㄑㄩㄢˊ 部ㄅㄨˋ 最ㄗㄨㄟˋ 高ㄍㄠ 新ㄒㄧㄣ 紀ㄐㄧˋ 錄ㄌㄨˋ 離ㄌㄧˊ 開ㄎㄞ 第ㄉㄧˋ 聲ㄕㄥ 音ㄧㄣ 位ㄨㄟˋ 成ㄔㄥˊ 績ㄐㄧ 作ㄗㄨㄛˋ 者ㄓㄜˇ 張ㄓㄤ 菀ㄨㄢˇ 庭ㄊㄧㄥˊ 師ㄕ 注ㄓㄨˋ 號ㄏㄠˋ 確ㄑㄩㄝˋ 定ㄉㄧㄥˋ 過ㄍㄨㄛˋ 回ㄏㄨㄟˊ 合ㄏㄜˊ 還ㄏㄞˊ 去ㄑㄩˋ 機ㄐㄧ 掃ㄙㄠˇ 塊ㄎㄨㄞˋ 在ㄗㄞˋ 上ㄕㄤˋ 或ㄏㄨㄛˋ 平ㄆㄧㄥˊ 板ㄅㄢˇ`.split(' ').map(x=>[x[0],x.slice(1)]));
 const W={數數看:['ㄕㄨˇ','ㄕㄨˇ','ㄎㄢˋ'],謝謝:['ㄒㄧㄝˋ','ㄒㄧㄝ˙']};
 const han=/[\u4e00-\u9fff]/, front='「（', back='，。！？：、」）';
 const read=(t,i)=>{for(const w in W)for(let k=0;k<w.length;k++)if(t[i]==w[k]&&i>=k&&t.startsWith(w,i-k))return W[w][k];
@@ -421,7 +447,7 @@ const check=()=>{if(G.ok)return;const{a,b,x,y}=G;
  if(x==a&&y==b){ding(true);G.ok=true;if(!G.dead.length)G.first++;G.msg='做對了，謝謝你！'}
  else{ding(false);G.dead.push(0);missed();G.msg=x==b&&y==a?`一共也是 ${a*b} 顆，但是我要每串 ${a} 顆喔`:x!=a?`每串要 ${a} 顆喔`:`我要 ${b} 串喔`}
  game()};
-const game=()=>{const busy=!!G.mode&&!G.over;$('nof').hidden=busy||!!DB.cur;$('chg').hidden=busy||!DB.cur;
+const game=()=>{music();const busy=!!G.mode&&!G.over;$('nof').hidden=busy||!!DB.cur;$('chg').hidden=busy||!DB.cur;
  if(!G.mode){g.innerHTML=`<h3>1. 選要練習的數字</h3><div class="chips">${N.map(n=>`<button data-n="${n}" aria-pressed="${S.sel.includes(n)}" aria-label="${n} 的乘法">${n}</button>`).join('')}<button class="w" data-set="2,5,4,8">先練 2 5 4 8</button><button class="w" data-set="3,6,9,7">再練 3 6 9 7</button><button class="w" data-set="1,2,3,4,5,6,7,8,9">全部</button></div>
  <h3 style="margin-top:22px">2. 選一個遊戲</h3><div class="modes">${Object.entries(M).map(([k,[t,d]],i)=>`<button data-mode="${k}">${face(i)}<b>${t}</b><span>${d}${k=='fast'&&S.best?`，最高 ${S.best} 題`:''}</span></button>`).join('')}</div>`;return}
  const{mode,a,b,k,ok}=G,fast=mode=='fast';
@@ -473,7 +499,7 @@ const rec=()=>{const n=DB.cur;$('me').textContent=n?`${n} 號小老闆`:'';$('rt
  $('log').innerHTML=S.log.slice(-8).reverse().map(l=>`<li><span>${day(l.t)}</span><span>${M[l.m][0]}</span><span>${l.m=='fast'?`答對 ${l.n} 題`:`10 題對 ${l.n} 題`}</span></li>`).join('')||'<li>還沒有紀錄，先去玩一回合！</li>';
  $('all').innerHTML=nos().map(k=>{const p=DB.p[k];return `<tr><td>${k||'沒填'}</td><td>${p.log?.length||0}</td><td>${cnt(p,'ok').length}</td><td>${cnt(p,'re').join('、')||'無'}</td></tr>`}).join('')||'<tr><td colspan="4">還沒有紀錄</td></tr>';
  $('wipe').textContent=n?`清除 ${n} 號的紀錄`:'清除沒填座號的紀錄'};
-const who=n=>{const{zy,mute}=S;S=pick(n);S.zy=zy;S.mute=mute;save();$('wipe2').hidden=true;$('wiped').textContent='';home();table();rec()};
+const who=n=>{const{zy,mute,music}=S;S=pick(n);Object.assign(S,{zy,mute,music});save();$('wipe2').hidden=true;$('wiped').textContent='';home();table();rec()};
 $('nof').onsubmit=e=>{e.preventDefault();const n=Math.trunc(+$('no').value);if(n>0&&n<100){$('no').value='';who(String(n))}};
 $('chg').onclick=()=>{who('');$('no').focus()};
 $('copy').onclick=async()=>{const t=[['座號','時間','遊戲','答對題數','答錯過的題目'],...nos().flatMap(k=>(DB.p[k].log||[]).map(l=>[k||'沒填',day(l.t),M[l.m][0],l.n,l.miss.join('、')]))].map(x=>x.join('\t')).join('\n');
