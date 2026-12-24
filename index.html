@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>糖葫蘆九九乘法</title>
-<meta name="claude:search" content="九九乘法表的學習網頁與小遊戲，適合國小二年級，文字附直式注音，可以開關。用一串一串的糖葫蘆解釋乘法，有可以點的九九乘法表、口訣、記憶小秘訣，還有三種擺攤遊戲：做糖葫蘆、客人算帳、60 秒快手。畫面是黃色和紅色的糖葫蘆攤，客人是小動物。Multiplication table (times tables) game for kids.">
+<meta name="claude:search" content="九九乘法表的學習網頁與小遊戲，適合國小二年級，文字附直式注音，可以開關。可以輸入座號，分開保存每個人的練習紀錄。用一串一串的糖葫蘆解釋乘法，有可以點的九九乘法表、口訣、記憶小秘訣，還有三種擺攤遊戲：做糖葫蘆、客人算帳、60 秒快手。畫面是黃色和紅色的糖葫蘆攤，客人是小動物。Multiplication table (times tables) game for kids.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
@@ -60,6 +60,19 @@ nav a{color:inherit;padding:8px 0;text-underline-offset:5px}
 
 .game{background:var(--game);color:#fff}
 .stall{margin-top:22px;background:light-dark(#fff3d6,#2b1a1c);color:light-dark(#3b0d18,#ffeede);border-radius:0 0 22px 22px;padding-bottom:0;overflow:hidden}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px}
+.who form{display:flex;gap:10px;align-items:center}
+.who form>*{flex:none;white-space:nowrap}
+.who input{font:inherit;font-size:26px;width:92px;height:52px;text-align:center;border:0;border-radius:14px;background:#fff;color:#3b0d18}
+.who input:focus-visible{outline:4px solid var(--gold)}
+.big{font-size:26px}
+.sum{display:flex;flex-wrap:wrap;gap:12px 48px;margin:18px 0}
+.sum b{display:block;font-size:48px;line-height:1.1;font-weight:400;color:var(--hot)}
+.log{list-style:none;margin:0;padding:0;max-width:760px}
+.log li{display:flex;flex-wrap:wrap;gap:2px 20px;padding:8px 0;border-top:2px solid var(--line)}
+.log li>:nth-child(2){flex:1}
+.all{table-layout:auto;border-spacing:0;margin:12px 0}
+.all th,.all td{text-align:left;padding:8px 10px 8px 0;border-bottom:2px solid var(--line);font-size:16px;vertical-align:top}
 .awn{display:block;width:100%;height:46px;background:var(--game)}
 .in{padding:22px clamp(16px,3vw,34px) 26px;min-height:430px}
 .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
@@ -135,6 +148,7 @@ th button{background:var(--gold);color:var(--dark)}
 .zy nav{gap:0 18px}.zy nav a{padding:5px 0}
 .by svg{width:112px}.by b{font-size:22px}
 .step{gap:6px}.step button{width:48px;height:48px}.step b{width:32px}.zy .step>span{font-size:17px}.zy .top{font-size:15px;gap:8px}.zy .top .plain{padding:4px 7px}
+.who form{gap:8px}.who input{width:76px}.who .btn{padding:8px 14px}
 .top{flex-wrap:wrap;justify-content:space-between}.top .bar{order:3;flex:1 0 100%}
 }
 @keyframes hop{40%{transform:translateY(-10px)}}
@@ -144,26 +158,80 @@ th button{background:var(--gold);color:var(--dark)}
 <body>
 <header class="band hero">
   <div class="head"><div><h1>糖葫蘆九九乘法</h1>
-  <nav><a href="#play">玩遊戲</a><a href="#table">九九乘法表</a><a href="#tips">好記小秘訣</a></nav></div>
-  <div class="by"><svg viewBox="14 14 200 236" role="img" aria-label="張菀庭老師的 Q 版畫像，長頭髮、戴眼鏡，手上拿著一串糖葫蘆">
-<defs><pattern id="plaid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0h12v12H0z" fill="#2b2a33"/><path d="M0 3h12M3 0v12" stroke="#8d8a96" stroke-width="1.500"/></pattern></defs>
-<path d="M36 92C24 12 176 12 164 92C166 130 172 164 162 194Q150 202 138 194H62Q50 202 38 194C28 164 34 130 36 92z" fill="#2e1c1a"/>
+  <nav><a href="#play">玩遊戲</a><a href="#table">九九乘法表</a><a href="#record">練習紀錄</a><a href="#tips">好記小秘訣</a></nav></div>
+  <div class="by"><svg xmlns="http://www.w3.org/2000/svg" class="zwt wave" viewBox="0 0 220 252" role="img" aria-label="張菀庭老師的 Q 版角色，長頭髮、戴眼鏡"><style>
+.zwt *{transform-box:view-box}
+.zwt .all{transform-origin:110px 246px;animation:zwt-breathe 3s ease-in-out infinite}
+.zwt .head{transform-origin:100px 150px;animation:zwt-tilt 5s ease-in-out infinite}
+.zwt .hair{transform-origin:100px 60px;animation:zwt-tilt 5s ease-in-out -.5s infinite}
+.zwt .eyes{transform-origin:100px 109px;animation:zwt-blink 4s infinite}
+.zwt .upR{transform-origin:138px 168px}
+.zwt .stick{transform-origin:156px 187px;animation:zwt-stick 3s ease-in-out infinite}
+.zwt .upL{transform-origin:64px 168px;animation:zwt-swing 3s ease-in-out infinite}
+.zwt .foreL{transform-origin:61px 189px;transform:rotate(-6deg)}
+.zwt .handL{transform-origin:61px 209px}
+.zwt .smile,.zwt .open,.zwt .hmm,.zwt .q,.zwt .stars{display:none}
+.zwt.idle .open,.zwt.wave .open,.zwt.talk .open,.zwt.cheer .open,.zwt.think .hmm,.zwt.think .q,.zwt.cheer .stars{display:inline}
+.zwt .open{transform-origin:100px 129px}
+/* 左手：肩膀 upL → 手肘 foreL → 手腕 handL，角度會疊加 */
+.zwt.wave .upL{animation:zwt-w1 1s ease-in-out infinite alternate}
+.zwt.wave .foreL{animation:zwt-w2 .5s ease-in-out infinite alternate}
+.zwt.wave .handL{animation:zwt-w3 .5s ease-in-out .08s infinite alternate}
+.zwt.talk .open{animation:zwt-talk .36s ease-in-out infinite alternate}
+.zwt.talk .upL{animation:zwt-t1 1.8s ease-in-out infinite alternate}
+.zwt.talk .foreL{animation:zwt-t2 .9s ease-in-out infinite alternate}
+.zwt.cheer .all{animation:zwt-jump .7s ease-in-out infinite}
+.zwt.cheer .upL{animation:zwt-c1 .7s ease-in-out infinite}
+.zwt.cheer .foreL{transform:rotate(28deg)}
+.zwt.cheer .upR{animation:zwt-c2 .7s ease-in-out infinite}
+.zwt.cheer .stick{animation:zwt-c3 .7s ease-in-out infinite}
+.zwt.think .upL{animation:none;transform:translate(2px,-3px) rotate(8deg)}
+.zwt.think .foreL{animation:zwt-chin 1.6s ease-in-out infinite alternate}
+.zwt.cheer .stars{animation:zwt-pop .7s ease-in-out infinite}
+.zwt.think .head,.zwt.think .hair{animation:none;transform:rotate(5deg)}
+.zwt.think .pupil{transform:translate(2px,-4px)}
+.zwt.think .q{animation:zwt-float 1.6s ease-in-out infinite alternate}
+@keyframes zwt-breathe{50%{transform:scale(1.008,1.018)}}
+@keyframes zwt-tilt{0%,100%{transform:rotate(-1.500deg)}50%{transform:rotate(1.500deg)}}
+@keyframes zwt-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes zwt-stick{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+@keyframes zwt-swing{0%,100%{transform:rotate(5deg)}50%{transform:rotate(10deg)}}
+@keyframes zwt-w1{from{transform:rotate(66deg)}to{transform:rotate(74deg)}}
+@keyframes zwt-w2{from{transform:rotate(62deg)}to{transform:rotate(94deg)}}
+@keyframes zwt-w3{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
+@keyframes zwt-t1{from{transform:rotate(18deg)}to{transform:rotate(30deg)}}
+@keyframes zwt-t2{from{transform:rotate(72deg)}to{transform:rotate(102deg)}}
+@keyframes zwt-c1{0%,100%{transform:rotate(112deg)}50%{transform:rotate(134deg)}}
+@keyframes zwt-c2{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(-24deg)}}
+@keyframes zwt-c3{0%,100%{transform:rotate(4deg)}50%{transform:rotate(27deg)}}
+@keyframes zwt-chin{from{transform:rotate(-152deg) scaleY(1.35)}to{transform:rotate(-148deg) scaleY(1.35)}}
+@keyframes zwt-talk{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+@keyframes zwt-jump{0%,100%{transform:scale(1.03,.96)}50%{transform:translateY(-16px)}}
+@keyframes zwt-pop{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes zwt-float{to{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.zwt *{animation:none!important}.zwt.wave .upL{transform:rotate(70deg)}.zwt.wave .foreL{transform:rotate(85deg)}.zwt.talk .upL{transform:rotate(22deg)}.zwt.talk .foreL{transform:rotate(85deg)}.zwt.cheer .upL{transform:rotate(125deg)}.zwt.think .foreL{transform:rotate(-150deg) scaleY(1.35)}}
+</style><defs><pattern id="zwt-plaid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0h12v12H0z" fill="#2b2a33"/><path d="M0 3h12M3 0v12" stroke="#8d8a96" stroke-width="1.5"/></pattern></defs>
+<g class="all">
+<path class="hair" d="M36 92C24 12 176 12 164 92C166 130 172 164 162 194Q150 202 138 194H62Q50 202 38 194C28 164 34 130 36 92z" fill="#2e1c1a"/>
 <path d="M78 214h16v24H78zM106 214h16v24h-16z" fill="#ffd9bd"/><path d="M72 246q0-11 10-11h12v11zM128 246q0-11-10-11h-12v11z" fill="#3b0d18"/>
-<path d="M68 194H132L136 224H103L100 212L97 224H64z" fill="url(#plaid)"/>
-<path d="M62 172Q50 184 56 200" fill="none" stroke="#ffd9bd" stroke-width="12" stroke-linecap="round"/>
-<path d="M194 194V84" stroke="#c98f4e" stroke-width="5" stroke-linecap="round"/>
-<path d="M138 172Q154 184 192 168" fill="none" stroke="#ffd9bd" stroke-width="12" stroke-linecap="round"/>
-<path d="M70 154Q100 144 130 154L149 170L139 184L133 179V201H67V179L61 184L51 170z" fill="#1c5560"/><path d="M122 152L130 154L149 170L139 184L133 179V201H120z" fill="#133f48"/>
+<path d="M68 194H132L136 224H103L100 212L97 224H64z" fill="url(#zwt-plaid)"/>
+<path d="M70 154Q100 144 130 154L149 170L139 184L133 179V201H67V179L58 170z" fill="#1c5560"/><path d="M122 152L130 154L149 170L139 184L133 179V201H120z" fill="#133f48"/>
 <path d="M86 148Q100 166 114 148z" fill="#ffd9bd"/>
-<g fill="#d6202f"><circle cx="194" cy="142" r="13"/><circle cx="194" cy="118" r="13"/><circle cx="194" cy="94" r="13"/></g><g fill="#ffd9d4"><circle cx="190" cy="137" r="3"/><circle cx="190" cy="113" r="3"/><circle cx="190" cy="89" r="3"/></g><circle cx="194" cy="167" r="8" fill="#ffd9bd"/>
+<g class="head">
 <path d="M44 98C44 56 156 56 156 98C156 136 130 152 100 152S44 136 44 98z" fill="#ffe2cb"/>
 <path d="M40 112C32 30 168 30 160 112C154 98 146 84 120 62C104 82 66 84 52 88C46 96 44 104 40 112z" fill="#3d2723"/>
-<path d="M44 96Q34 140 48 190M156 96Q166 140 152 190" fill="none" stroke="#3d2723" stroke-width="13" stroke-linecap="round"/>
+<path d="M44 96Q34 140 48 186M156 96Q166 140 152 186" fill="none" stroke="#3d2723" stroke-width="13" stroke-linecap="round"/>
 <path d="M66 56Q86 42 110 45" fill="none" stroke="#7a5348" stroke-width="6" stroke-linecap="round"/>
-<ellipse cx="76" cy="109" rx="6.500" ry="9" fill="#2a1210"/><ellipse cx="124" cy="109" rx="6.500" ry="9" fill="#2a1210"/><circle cx="78.500" cy="105" r="2.800" fill="#fff"/><circle cx="126.500" cy="105" r="2.800" fill="#fff"/>
+<g class="eyes"><g class="pupil"><ellipse cx="76" cy="109" rx="6.5" ry="9" fill="#2a1210"/><ellipse cx="124" cy="109" rx="6.5" ry="9" fill="#2a1210"/><circle cx="78.5" cy="105" r="2.8" fill="#fff"/><circle cx="126.5" cy="105" r="2.8" fill="#fff"/></g></g>
 <g fill="none" stroke="#4a2f38" stroke-width="4"><rect x="57" y="94" width="37" height="30" rx="12"/><rect x="106" y="94" width="37" height="30" rx="12"/><path d="M94 106q6-5 12 0M57 104l-9-3M143 104l9-3"/></g>
 <ellipse cx="62" cy="131" rx="8" ry="5" fill="#ff9d94"/><ellipse cx="138" cy="131" rx="8" ry="5" fill="#ff9d94"/>
-<path d="M89 129h22c0 16-22 16-22 0z" fill="#b51d2c"/></svg><div><p>作者<b>張菀庭 老師</b></p></div></div></div>
+<path class="open" d="M89 129h22c0 16-22 16-22 0z" fill="#b51d2c"/><path class="hmm" d="M95 133q6 2 11-1" fill="none" stroke="#b51d2c" stroke-width="4" stroke-linecap="round"/>
+</g>
+<g class="upR"><g class="stick"><path d="M186 198V72" stroke="#c98f4e" stroke-width="5" stroke-linecap="round"/><g fill="#d6202f"><circle cx="186" cy="140" r="13"/><circle cx="186" cy="116" r="13"/><circle cx="186" cy="92" r="13"/></g><g fill="#ffd9d4"><circle cx="182" cy="135" r="3"/><circle cx="182" cy="111" r="3"/><circle cx="182" cy="87" r="3"/></g><path d="M156 187L182 170" stroke="#ffd9bd" stroke-width="11.5" stroke-linecap="round" fill="none"/><circle cx="185" cy="168" r="8.5" fill="#ffd9bd"/><path d="M181 165h9M181 170h9" stroke="#eab690" stroke-width="1.8" stroke-linecap="round"/></g><path d="M138 168L156 187" stroke="#ffd9bd" stroke-width="11.5" stroke-linecap="round" fill="none"/><path d="M137 167L146 177" stroke="#133f48" stroke-width="19" stroke-linecap="round"/></g>
+<g class="upL"><g class="foreL"><path d="M61 189V209" stroke="#ffd9bd" stroke-width="11.5" stroke-linecap="round" fill="none"/><g class="handL"><path d="M63 210l7 4" stroke="#ffd9bd" stroke-width="6" stroke-linecap="round"/><ellipse cx="61" cy="214" rx="8" ry="9" fill="#ffd9bd"/></g></g><path d="M64 168L61 189" stroke="#ffd9bd" stroke-width="11.5" stroke-linecap="round" fill="none"/><path d="M64 167L62 179" stroke="#1c5560" stroke-width="19" stroke-linecap="round"/></g>
+</g>
+<g class="stars" fill="#ff8a3c"><path transform="translate(20 60)" d="M0-10L3-3L10-2L5 3L6 10L0 6L-6 10L-5 3L-10-2L-3-3z"/><path transform="translate(38 22)" d="M0-10L3-3L10-2L5 3L6 10L0 6L-6 10L-5 3L-10-2L-3-3z"/><path transform="translate(168 26)" d="M0-10L3-3L10-2L5 3L6 10L0 6L-6 10L-5 3L-10-2L-3-3z"/></g>
+<path class="q" d="M170 34q0-13 12-13t12 11q0 8-8 11q-4 2-4 8M182 61v.5" fill="none" stroke="#1c5560" stroke-width="7" stroke-linecap="round"/></svg><div><p>作者<b>張菀庭 老師</b></p></div></div></div>
   <p style="margin-top:8px"><button class="plain" id="zy" aria-pressed="true">關注音</button></p>
   <div class="try">
     <svg id="stand" viewBox="0 0 480 430" role="img"></svg>
@@ -181,6 +249,10 @@ th button{background:var(--gold);color:var(--dark)}
 <section class="band game" id="play">
   <h2>來當糖葫蘆小老闆</h2>
   <p>小動物來買糖葫蘆了，請你幫忙算一算。</p>
+  <div class="who">
+    <form id="nof"><label for="no">我是</label><input id="no" type="number" inputmode="numeric" min="1" max="99" required autocomplete="off"><span>號</span><button class="btn gold">確定</button></form>
+    <span class="big" id="me" role="status"></span><button class="plain" id="chg" hidden>換人玩</button>
+  </div>
   <div class="stall">
     <svg class="awn" id="awn" preserveAspectRatio="none" viewBox="0 0 240 20" aria-hidden="true"></svg>
     <div class="in" id="g"></div>
@@ -203,6 +275,12 @@ th button{background:var(--gold);color:var(--dark)}
   </div>
 </section>
 
+<section class="band" id="record" style="padding-top:0">
+  <h2 id="rt"></h2>
+  <div class="sum" id="sum"></div>
+  <ul class="log" id="log"></ul>
+</section>
+
 <section class="band tips" id="tips">
   <h2>這樣記，比較快</h2>
   <div class="t4">
@@ -220,7 +298,12 @@ th button{background:var(--gold);color:var(--dark)}
   </div>
   <div class="adult nz">
     <h3>給爸爸媽媽</h3>
-    <p>這裡用「每串幾顆 × 有幾串」的順序，3 × 4 就是每串 3 顆、有 4 串。建議先練 2、5、4、8，再練 3、6、9、7，每次玩一兩回合就好。答錯過的題目會比較常出現。練習紀錄只存在這台裝置的瀏覽器裡。</p>
+    <p>這裡用「每串幾顆 × 有幾串」的順序，3 × 4 就是每串 3 顆、有 4 串。建議先練 2、5、4、8，再練 3、6、9、7，每次玩一兩回合就好。答錯過的題目會比較常出現。</p>
+    <h3 style="margin-top:22px">這台裝置上的各座號紀錄</h3>
+    <p id="where">每個座號分開記錄，只存在這台裝置的這個瀏覽器裡，換裝置或清除瀏覽資料就看不到了。要收集全班的成績，可以按「複製」貼到試算表。</p>
+    <table class="all"><thead><tr><th>座號</th><th>回合</th><th>會了</th><th>要再練</th></tr></thead><tbody id="all"></tbody></table>
+    <p class="row" style="justify-content:flex-start"><button class="btn" id="copy">複製全部紀錄</button><span id="copied" role="status"></span></p>
+    <p id="cloud" role="status"></p>
     <p class="row" style="justify-content:flex-start;margin-top:12px"><button class="plain" id="wipe">清除練習紀錄</button><button class="btn" id="wipe2" hidden>確定清除</button><span id="wiped" role="status"></span></p>
   </div>
 </section>
@@ -233,10 +316,14 @@ const cn=n=>n<10?C[n]:(n<20?'':C[n/10|0])+'十'+(n%10?C[n%10]:'');
 const rhyme=(a,b)=>C[a]+C[b]+(a*b<10?'得':a*b==10?'一':'')+cn(a*b);
 
 /* ---- 紀錄 ---- */
-let S={f:{},best:0,mute:false,zy:true,sel:[2,5]};
-try{const o=JSON.parse(localStorage.getItem('tanghulu99'));if(o&&o.f)S={...S,...o}}catch{}
-const save=()=>{try{localStorage.setItem('tanghulu99',JSON.stringify(S))}catch{}};
-const mark=(a,b,ok)=>{const f=S.f[a+'x'+b]??={s:0,w:0};if(ok)f.s++;else{f.s=0;f.w++}save();table()};
+// DB.p 以座號分開存；'' 是沒填座號的人。舊版只有一份紀錄（tanghulu99），搬到 ''。
+const fresh=()=>({f:{},best:0,mute:false,zy:true,sel:[2,5],log:[]});
+let DB={cur:'',p:{}};
+try{const d=JSON.parse(localStorage.getItem('tanghulu99-no'));if(d&&d.p)DB=d;else{const o=JSON.parse(localStorage.getItem('tanghulu99'));if(o&&o.f)DB.p['']=o}}catch{}
+const pick=n=>{DB.cur=n;return DB.p[n]={...fresh(),...DB.p[n]}};
+let S=pick(DB.cur);
+const save=()=>{try{localStorage.setItem('tanghulu99-no',JSON.stringify(DB))}catch{}};
+const mark=(a,b,ok)=>{const f=S.f[a+'x'+b]??={s:0,w:0};if(ok)f.s++;else{f.s=0;f.w++}save();table();rec()};
 const st=(a,b)=>{const f=S.f[a+'x'+b];return !f?'':f.s>1?'ok':f.w?'re':''};
 
 /* ---- 聲音 ---- */
@@ -248,7 +335,7 @@ voices();syn?.addEventListener?.('voiceschanged',voices);
 const speak=l=>{if(!vo)return;syn.cancel();l.forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.voice=vo;u.lang=vo.lang;u.rate=.8;syn.speak(u)})};
 
 /* ---- 注音：Z 是單字讀音，W 是破音字和輕聲詞 ---- */
-const Z=Object.fromEntries(`糖ㄊㄤˊ 葫ㄏㄨˊ 蘆ㄌㄨˊ 零ㄌㄧㄥˊ 一ㄧ 二ㄦˋ 三ㄙㄢ 四ㄙˋ 五ㄨˇ 六ㄌㄧㄡˋ 七ㄑㄧ 八ㄅㄚ 九ㄐㄧㄡˇ 十ㄕˊ 得ㄉㄜˊ 乘ㄔㄥˊ 法ㄈㄚˇ 玩ㄨㄢˊ 遊ㄧㄡˊ 戲ㄒㄧˋ 表ㄅㄧㄠˇ 好ㄏㄠˇ 記ㄐㄧˋ 小ㄒㄧㄠˇ 秘ㄇㄧˋ 訣ㄐㄩㄝˊ 每ㄇㄟˇ 串ㄔㄨㄢˋ 都ㄉㄡ 樣ㄧㄤˋ 多ㄉㄨㄛ 就ㄐㄧㄡˋ 可ㄎㄜˇ 以ㄧˇ 用ㄩㄥˋ 按ㄢˋ 看ㄎㄢˋ 會ㄏㄨㄟˋ 怎ㄗㄣˇ 麼ㄇㄜ˙ 變ㄅㄧㄢˋ 幾ㄐㄧˇ 顆ㄎㄜ 有ㄧㄡˇ 唸ㄋㄧㄢˋ 給ㄍㄟˇ 我ㄨㄛˇ 聽ㄊㄧㄥ 來ㄌㄞˊ 當ㄉㄤ 老ㄌㄠˇ 闆ㄅㄢˇ 動ㄉㄨㄥˋ 物ㄨˋ 買ㄇㄞˇ 了ㄌㄜ˙ 請ㄑㄧㄥˇ 你ㄋㄧˇ 幫ㄅㄤ 忙ㄇㄤˊ 算ㄙㄨㄢˋ 點ㄉㄧㄢˇ 個ㄍㄜˋ 數ㄕㄨˋ 字ㄗˋ 亮ㄌㄧㄤˋ 出ㄔㄨ 它ㄊㄚ 的ㄉㄜ˙ 雙ㄕㄨㄤ 胞ㄅㄠ 胎ㄊㄞ 左ㄗㄨㄛˇ 右ㄧㄡˋ 邊ㄅㄧㄢ 黃ㄏㄨㄤˊ 色ㄙㄜˋ 那ㄋㄚˋ 排ㄆㄞˊ 口ㄎㄡˇ 連ㄌㄧㄢˊ 續ㄒㄩˋ 答ㄉㄚˊ 對ㄉㄨㄟˋ 兩ㄌㄧㄤˇ 次ㄘˋ 再ㄗㄞˋ 練ㄌㄧㄢˋ 習ㄒㄧˊ 下ㄒㄧㄚˋ 這ㄓㄜˋ 比ㄅㄧˇ 較ㄐㄧㄠˋ 快ㄎㄨㄞˋ 前ㄑㄧㄢˊ 後ㄏㄡˋ 交ㄐㄧㄠ 換ㄏㄨㄢˋ 案ㄢˋ 方ㄈㄤ 向ㄒㄧㄤˋ 格ㄍㄜˊ 裡ㄌㄧˇ 只ㄓˇ 要ㄧㄠˋ 手ㄕㄡˇ 指ㄓˇ 根ㄍㄣ 把ㄅㄚˇ 彎ㄨㄢ 尾ㄨㄟˇ 巴ㄅㄚ 和ㄏㄢˋ 是ㄕˋ 加ㄐㄧㄚ 做ㄗㄨㄛˋ 照ㄓㄠˋ 客ㄎㄜˋ 人ㄖㄣˊ 說ㄕㄨㄛ 帳ㄓㄤˋ 共ㄍㄨㄥˋ 秒ㄇㄧㄠˇ 能ㄋㄥˊ 題ㄊㄧˊ 厲ㄌㄧˋ 害ㄏㄞˋ 謝ㄒㄧㄝˋ 喔ㄛ 沒ㄇㄟˊ 關ㄍㄨㄢ 係ㄒㄧˋ 也ㄧㄝˇ 但ㄉㄢˋ 選ㄒㄩㄢˇ 先ㄒㄧㄢ 全ㄑㄩㄢˊ 部ㄅㄨˋ 最ㄗㄨㄟˋ 高ㄍㄠ 新ㄒㄧㄣ 紀ㄐㄧˋ 錄ㄌㄨˋ 離ㄌㄧˊ 開ㄎㄞ 第ㄉㄧˋ 聲ㄕㄥ 音ㄧㄣ 位ㄨㄟˋ 成ㄔㄥˊ 績ㄐㄧ 作ㄗㄨㄛˋ 者ㄓㄜˇ 張ㄓㄤ 菀ㄨㄢˇ 庭ㄊㄧㄥˊ 師ㄕ 注ㄓㄨˋ`.split(' ').map(x=>[x[0],x.slice(1)]));
+const Z=Object.fromEntries(`糖ㄊㄤˊ 葫ㄏㄨˊ 蘆ㄌㄨˊ 零ㄌㄧㄥˊ 一ㄧ 二ㄦˋ 三ㄙㄢ 四ㄙˋ 五ㄨˇ 六ㄌㄧㄡˋ 七ㄑㄧ 八ㄅㄚ 九ㄐㄧㄡˇ 十ㄕˊ 得ㄉㄜˊ 乘ㄔㄥˊ 法ㄈㄚˇ 玩ㄨㄢˊ 遊ㄧㄡˊ 戲ㄒㄧˋ 表ㄅㄧㄠˇ 好ㄏㄠˇ 記ㄐㄧˋ 小ㄒㄧㄠˇ 秘ㄇㄧˋ 訣ㄐㄩㄝˊ 每ㄇㄟˇ 串ㄔㄨㄢˋ 都ㄉㄡ 樣ㄧㄤˋ 多ㄉㄨㄛ 就ㄐㄧㄡˋ 可ㄎㄜˇ 以ㄧˇ 用ㄩㄥˋ 按ㄢˋ 看ㄎㄢˋ 會ㄏㄨㄟˋ 怎ㄗㄣˇ 麼ㄇㄜ˙ 變ㄅㄧㄢˋ 幾ㄐㄧˇ 顆ㄎㄜ 有ㄧㄡˇ 唸ㄋㄧㄢˋ 給ㄍㄟˇ 我ㄨㄛˇ 聽ㄊㄧㄥ 來ㄌㄞˊ 當ㄉㄤ 老ㄌㄠˇ 闆ㄅㄢˇ 動ㄉㄨㄥˋ 物ㄨˋ 買ㄇㄞˇ 了ㄌㄜ˙ 請ㄑㄧㄥˇ 你ㄋㄧˇ 幫ㄅㄤ 忙ㄇㄤˊ 算ㄙㄨㄢˋ 點ㄉㄧㄢˇ 個ㄍㄜˋ 數ㄕㄨˋ 字ㄗˋ 亮ㄌㄧㄤˋ 出ㄔㄨ 它ㄊㄚ 的ㄉㄜ˙ 雙ㄕㄨㄤ 胞ㄅㄠ 胎ㄊㄞ 左ㄗㄨㄛˇ 右ㄧㄡˋ 邊ㄅㄧㄢ 黃ㄏㄨㄤˊ 色ㄙㄜˋ 那ㄋㄚˋ 排ㄆㄞˊ 口ㄎㄡˇ 連ㄌㄧㄢˊ 續ㄒㄩˋ 答ㄉㄚˊ 對ㄉㄨㄟˋ 兩ㄌㄧㄤˇ 次ㄘˋ 再ㄗㄞˋ 練ㄌㄧㄢˋ 習ㄒㄧˊ 下ㄒㄧㄚˋ 這ㄓㄜˋ 比ㄅㄧˇ 較ㄐㄧㄠˋ 快ㄎㄨㄞˋ 前ㄑㄧㄢˊ 後ㄏㄡˋ 交ㄐㄧㄠ 換ㄏㄨㄢˋ 案ㄢˋ 方ㄈㄤ 向ㄒㄧㄤˋ 格ㄍㄜˊ 裡ㄌㄧˇ 只ㄓˇ 要ㄧㄠˋ 手ㄕㄡˇ 指ㄓˇ 根ㄍㄣ 把ㄅㄚˇ 彎ㄨㄢ 尾ㄨㄟˇ 巴ㄅㄚ 和ㄏㄢˋ 是ㄕˋ 加ㄐㄧㄚ 做ㄗㄨㄛˋ 照ㄓㄠˋ 客ㄎㄜˋ 人ㄖㄣˊ 說ㄕㄨㄛ 帳ㄓㄤˋ 共ㄍㄨㄥˋ 秒ㄇㄧㄠˇ 能ㄋㄥˊ 題ㄊㄧˊ 厲ㄌㄧˋ 害ㄏㄞˋ 謝ㄒㄧㄝˋ 喔ㄛ 沒ㄇㄟˊ 關ㄍㄨㄢ 係ㄒㄧˋ 也ㄧㄝˇ 但ㄉㄢˋ 選ㄒㄩㄢˇ 先ㄒㄧㄢ 全ㄑㄩㄢˊ 部ㄅㄨˋ 最ㄗㄨㄟˋ 高ㄍㄠ 新ㄒㄧㄣ 紀ㄐㄧˋ 錄ㄌㄨˋ 離ㄌㄧˊ 開ㄎㄞ 第ㄉㄧˋ 聲ㄕㄥ 音ㄧㄣ 位ㄨㄟˋ 成ㄔㄥˊ 績ㄐㄧ 作ㄗㄨㄛˋ 者ㄓㄜˇ 張ㄓㄤ 菀ㄨㄢˇ 庭ㄊㄧㄥˊ 師ㄕ 注ㄓㄨˋ 號ㄏㄠˋ 確ㄑㄩㄝˋ 定ㄉㄧㄥˋ 過ㄍㄨㄛˋ 回ㄏㄨㄟˊ 合ㄏㄜˊ 還ㄏㄞˊ 去ㄑㄩˋ`.split(' ').map(x=>[x[0],x.slice(1)]));
 const W={數數看:['ㄕㄨˇ','ㄕㄨˇ','ㄎㄢˋ'],謝謝:['ㄒㄧㄝˋ','ㄒㄧㄝ˙']};
 const han=/[\u4e00-\u9fff]/, front='「（', back='，。！？：、」）';
 const read=(t,i)=>{for(const w in W)for(let k=0;k<w.length;k++)if(t[i]==w[k]&&i>=k&&t.startsWith(w,i-k))return W[w][k];
@@ -308,10 +395,13 @@ let G={mode:null},tick,wait;
 const g=$('g'), M={make:['做糖葫蘆','照客人說的，做出來'],pay:['客人算帳','算出一共有幾顆'],fast:['60 秒快手','看你能答對幾題']};
 const draw1=()=>{const p=S.sel.flatMap(a=>N.map(b=>[a,b])),w=p.flatMap(x=>Array(st(...x)=='re'?4:st(...x)=='ok'?1:2).fill(x));let q;do q=w[R(w.length)];while(G.last&&q+''==G.last+'');G.last=q;return q};
 const options=(a,b)=>{const p=a*b,c=mix([p+a,p-a,p+b,p-b]).concat(mix([p+1,p-1,p+2,p+10]));return mix([p,...new Set(c.filter(x=>x>0&&x!=p))].slice(0,4))};
-const next=()=>{clearTimeout(wait);if(G.mode!='fast'&&G.i>=10){G.over=true;return game()}
+const next=()=>{clearTimeout(wait);if(G.mode!='fast'&&G.i>=10){G.over=true;keep();return game()}
  const[a,b]=draw1();Object.assign(G,{a,b,i:G.i+1,opts:options(a,b),dead:[],ok:false,msg:'',k:(G.k+1+R(3))%4,x:1,y:1});game();$('ask')?.focus({preventScroll:true})};
-const clock=()=>{clearInterval(tick);if(G.mode=='fast'&&!G.over)tick=setInterval(()=>{if(document.hidden)return;G.left--;if(G.left<=0){clearInterval(tick);clearTimeout(wait);G.over=true;G.rec=G.first>S.best;if(G.rec){S.best=G.first;save()}game()}else{$('left').textContent=G.left+' 秒';$('lb').style.width=G.left/.6+'%'}},1000)};
+const clock=()=>{clearInterval(tick);if(G.mode=='fast'&&!G.over)tick=setInterval(()=>{if(document.hidden)return;G.left--;if(G.left<=0){clearInterval(tick);clearTimeout(wait);G.over=true;G.rec=G.first>S.best;if(G.rec)S.best=G.first;keep();game()}else{$('left').textContent=G.left+' 秒';$('lb').style.width=G.left/.6+'%'}},1000)};
 const start=mode=>{clearTimeout(wait);G={mode,i:0,k:R(4),first:0,miss:[],left:60,over:false};next();clock()};
+const keep=()=>{S.log.push({t:Date.now(),m:G.mode,n:G.first,miss:G.miss.slice(0,6)});S.log=S.log.slice(-200);
+ if(LIVE&&DB.cur){(DB.q??=[]).push({id:crypto.randomUUID(),no:+DB.cur,mode:G.mode,score:G.first,miss:G.miss.slice(0,6)});DB.q=DB.q.slice(-500)}
+ save();rec();send()};
 const home=()=>{clearTimeout(wait);clearInterval(tick);G={mode:null};game()};
 const later=ms=>{clearTimeout(wait);wait=setTimeout(next,ms)};
 const missed=()=>{const t=`${G.a} × ${G.b} = ${G.a*G.b}`;if(!G.miss.includes(t))G.miss.push(t)};
@@ -324,7 +414,7 @@ const check=()=>{if(G.ok)return;const{a,b,x,y}=G;
  if(x==a&&y==b){ding(true);G.ok=true;if(!G.dead.length)G.first++;G.msg='做對了，謝謝你！'}
  else{ding(false);G.dead.push(0);missed();G.msg=x==b&&y==a?`一共也是 ${a*b} 顆，但是我要每串 ${a} 顆喔`:x!=a?`每串要 ${a} 顆喔`:`我要 ${b} 串喔`}
  game()};
-const game=()=>{
+const game=()=>{const busy=!!G.mode&&!G.over;$('nof').hidden=busy||!!DB.cur;$('chg').hidden=busy||!DB.cur;
  if(!G.mode){g.innerHTML=`<h3>1. 選要練習的數字</h3><div class="chips">${N.map(n=>`<button data-n="${n}" aria-pressed="${S.sel.includes(n)}" aria-label="${n} 的乘法">${n}</button>`).join('')}<button class="w" data-set="2,5,4,8">先練 2 5 4 8</button><button class="w" data-set="3,6,9,7">再練 3 6 9 7</button><button class="w" data-set="1,2,3,4,5,6,7,8,9">全部</button></div>
  <h3 style="margin-top:22px">2. 選一個遊戲</h3><div class="modes">${Object.entries(M).map(([k,[t,d]],i)=>`<button data-mode="${k}">${face(i)}<b>${t}</b><span>${d}${k=='fast'&&S.best?`，最高 ${S.best} 題`:''}</span></button>`).join('')}</div>`;return}
  const{mode,a,b,k,ok}=G,fast=mode=='fast';
@@ -355,6 +445,33 @@ const table=()=>{const[a,b]=T;
 $('tb').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;T=[+d.r,+d.c||0];table();$('tb').querySelector(d.c?`[data-r="${d.r}"][data-c="${d.c}"]`:`[data-r="${d.r}"]`).focus();if(d.c)speak([rhyme(...T)])};
 $('row').onclick=()=>speak(N.map(n=>rhyme(T[0],n)));
 
+/* ---- 全班紀錄（Supabase）----
+   填上 Project URL 和公開的 anon／publishable key 才會傳送；絕對不要放 service_role 或 secret key。
+   只傳座號、遊戲、分數和答錯的題目。沒傳成功的留在 DB.q，下次再傳。 */
+const CLOUD={url:'https://fcpcbjhhbdwyxgcrkuvv.supabase.co',key:'sb_publishable_JJVhGX6iCmyaaG7w9yVEOQ_Et9yNGHu'}, LIVE=!!(CLOUD.url&&CLOUD.key);
+let sending=false;
+const send=async()=>{if(!LIVE||sending||!DB.q?.length)return;sending=true;
+ try{while(DB.q.length){const x=await fetch(CLOUD.url+'/rest/v1/tanghulu_practice',{method:'POST',headers:{apikey:CLOUD.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(DB.q[0])});
+  if(!x.ok&&x.status!=409)break;DB.q.shift();save()}}catch{}
+ sending=false;cloud()};
+const cloud=()=>{if(LIVE)$('where').textContent='每個座號分開記錄。有填座號時，每回合的座號、遊戲、分數和答錯的題目會傳給老師，不會傳姓名。下面的表只有這台裝置上的紀錄。';$('cloud').textContent=!LIVE?'':DB.q?.length?`有 ${DB.q.length} 筆還沒傳給老師，連上網路後會再試。`:'有填座號的成績都已傳給老師。'};
+self.addEventListener('online',send);
+
+/* ---- 座號與紀錄 ---- */
+const day=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+const cnt=(p,k)=>Object.entries(p.f).filter(([,f])=>k=='ok'?f.s>1:f.s<2&&f.w).map(([q])=>q.replace('x','×'));
+const nos=()=>Object.keys(DB.p).filter(n=>n||DB.p[n].log?.length||Object.keys(DB.p[n].f).length).sort((a,b)=>a-b);
+const rec=()=>{const n=DB.cur;$('me').textContent=n?`${n} 號小老闆`:'';$('rt').textContent=n?`${n} 號的練習紀錄`:'練習紀錄';
+ $('sum').innerHTML=[[S.log.length,'玩過的回合'],[cnt(S,'ok').length,'81 題裡會了的題數'],[S.best,'60 秒最高題數']].map(([v,t])=>`<div><b>${v}</b>${t}</div>`).join('');
+ $('log').innerHTML=S.log.slice(-8).reverse().map(l=>`<li><span>${day(l.t)}</span><span>${M[l.m][0]}</span><span>${l.m=='fast'?`答對 ${l.n} 題`:`10 題對 ${l.n} 題`}</span></li>`).join('')||'<li>還沒有紀錄，先去玩一回合！</li>';
+ $('all').innerHTML=nos().map(k=>{const p=DB.p[k];return `<tr><td>${k||'沒填'}</td><td>${p.log?.length||0}</td><td>${cnt(p,'ok').length}</td><td>${cnt(p,'re').join('、')||'無'}</td></tr>`}).join('')||'<tr><td colspan="4">還沒有紀錄</td></tr>';
+ $('wipe').textContent=n?`清除 ${n} 號的紀錄`:'清除沒填座號的紀錄'};
+const who=n=>{const{zy,mute}=S;S=pick(n);S.zy=zy;S.mute=mute;save();$('wipe2').hidden=true;$('wiped').textContent='';home();table();rec()};
+$('nof').onsubmit=e=>{e.preventDefault();const n=Math.trunc(+$('no').value);if(n>0&&n<100){$('no').value='';who(String(n))}};
+$('chg').onclick=()=>{who('');$('no').focus()};
+$('copy').onclick=async()=>{const t=[['座號','時間','遊戲','答對題數','答錯過的題目'],...nos().flatMap(k=>(DB.p[k].log||[]).map(l=>[k||'沒填',day(l.t),M[l.m][0],l.n,l.miss.join('、')]))].map(x=>x.join('\t')).join('\n');
+ try{await navigator.clipboard.writeText(t);$('copied').textContent='已複製，可以貼到試算表'}catch{$('copied').textContent='這個瀏覽器不能複製，請換一個瀏覽器試試'}};
+
 /* ---- 小秘訣 ---- */
 let rot=false,F=4;
 $('dots').innerHTML=`<svg viewBox="0 0 160 160" role="img" aria-label="排成 3 排，每排 4 顆的糖葫蘆">${[0,1,2].map(r=>[0,1,2,3].map(c=>`<circle cx="${26+c*36}" cy="${44+r*36}" r="15" fill="#d6202f"/>`).join('')).join('')}</svg>`;
@@ -365,9 +482,9 @@ const hand=()=>{$('hand').innerHTML=N.concat(10).map(n=>`<button ${n>9?'disabled
  $('fing').textContent=`9 × ${F}：彎下第 ${F} 根。左邊 ${F-1} 根是 ${F-1} 個十，右邊 ${10-F} 根是 ${10-F} 個一，答案是 ${9*F}！`};
 $('hand').onclick=e=>{const f=+e.target.closest('button')?.dataset.f;if(f){F=f;hand();$('hand').children[f-1].focus()}};
 $('wipe').onclick=()=>{$('wipe2').hidden=!$('wipe2').hidden;$('wiped').textContent=''};
-$('wipe2').onclick=()=>{S.f={};S.best=0;save();table();game();$('wipe2').hidden=true;$('wiped').textContent='已經清除了'};
+$('wipe2').onclick=()=>{S.f={};S.best=0;S.log=[];save();table();rec();if(!G.mode)game();$('wipe2').hidden=true;$('wiped').textContent='已經清除了'};
 
-const boot=d=>{zyset();label(document.body);zyo.observe(document.body,{childList:true,subtree:true});if(d?.E)Object.assign(E,d.E);if(d?.G)G=d.G;if(d?.T)T=d.T;explore();table();swap();hand();game();clock();if(G.ok&&!G.over&&G.mode!='make')later(900)};
+const boot=d=>{zyset();label(document.body);zyo.observe(document.body,{childList:true,subtree:true});if(d?.E)Object.assign(E,d.E);if(d?.G)G=d.G;if(d?.T)T=d.T;explore();table();rec();cloud();send();swap();hand();game();clock();if(G.ok&&!G.over&&G.mode!='make')later(900)};
 const h=self.claude?.hot;h?.snapshot?.(()=>({E,G,T}));
 h?.ready?h.ready(boot):boot(h?.data);
 }
