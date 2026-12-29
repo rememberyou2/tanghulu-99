@@ -153,8 +153,13 @@ th button{background:var(--gold);color:var(--dark)}
 .who form{gap:8px}.who input{width:76px}.who .btn{padding:8px 14px}
 .top{flex-wrap:wrap;justify-content:space-between}.top .bar{order:3;flex:1 0 100%}
 }
+@media(max-width:700px){.opts+.pic svg{max-height:170px}.plus{font-size:22px}}
 @keyframes hop{40%{transform:translateY(-10px)}}
 .hop{animation:hop .45s}
+@keyframes drop{0%{opacity:0;transform:translateY(-46px)}60%{opacity:1;transform:translateY(5px)}100%{transform:none}}
+@keyframes grow{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.45)}100%{transform:none}}
+.drop{animation:drop .42s ease-out backwards}.grow{animation:grow .42s ease-out backwards;transform-box:fill-box;transform-origin:center}span.grow{display:inline-block}
+.plus{font-size:26px;line-height:1.5;margin-top:6px}
 </style>
 </head>
 <body>
@@ -243,7 +248,7 @@ th button{background:var(--gold);color:var(--dark)}
       <div class="step"><span>有幾串</span><button id="b-" aria-label="少一串">−</button><b id="bv"></b><button id="b+" aria-label="多一串">+</button></div>
       <p class="eq" id="eq" aria-live="polite"></p>
       <p class="add" id="add"></p>
-      <p class="say"><span id="rhyme"></span><button class="btn voice" id="hear" hidden>唸給我聽</button></p>
+      <p class="say"><span id="rhyme"></span><button class="btn gold" id="calc">看怎麼算</button><button class="btn voice" id="hear" hidden>唸給我聽</button></p>
     </div>
   </div>
 </header>
@@ -390,22 +395,29 @@ $('zy').onclick=()=>{S.zy=!S.zy;save();zyset()};
 /* ---- 畫糖葫蘆 ---- */
 const ball=(x,y)=>`<circle cx="${x}" cy="${y}" r="14.5" fill="#d6202f"/><path d="M${x+13} ${y-6}A14.5 14.5 0 0 1 ${x-11} ${y+9.500}A17 17 0 0 0 ${x+13} ${y-6}" fill="#9c1020"/><ellipse cx="${x-5}" cy="${y-6}" rx="4.500" ry="3" fill="#ffd9d4" transform="rotate(-35 ${x-5} ${y-6})"/>`;
 const stick=(x,base,n)=>`<path d="M${x} ${base}V${base-46-n*28}" stroke="#c98f4e" stroke-width="5" stroke-linecap="round"/>`+N.slice(0,n).map(k=>ball(x,base-14-k*28)).join('');
-const sticks=(a,b,lab=true)=>{const w=Math.max(b*48,150),h=a*28+(lab?88:56);return `<svg viewBox="0 0 ${w} ${h}" style="height:${h*1.1}px" role="img" aria-label="${b} 串，每串 ${a} 顆">${N.slice(0,b).map(k=>{const x=w/2+(k-(b+1)/2)*48;return stick(x,a*28+52,a)+(lab?`<text x="${x}" y="${h-6}" text-anchor="middle" font-size="22" fill="currentColor">${a*k}</text>`:'')}).join('')}</svg>`};
+// 計算動畫：an={t:開始時間,s:每串隔幾毫秒}。用開始時間換算延遲，畫面重畫也不會從頭播
+const lag=(an,k)=>`style="animation-delay:${Math.round(an.t+(k-1)*an.s-Date.now())}ms"`;
+const sum=(a,b,an,end)=>`<p class="plus">${N.slice(0,b).map(k=>`<span class="grow" ${lag(an,k)}>${k>1?'+ ':''}${a}</span>`).join(' ')} <span class="grow" ${lag(an,b+1)}>= ${end}</span></p>`;
+const sticks=(a,b,lab=true,an)=>{const w=Math.max(b*48,150),h=a*28+(lab?88:56);return `<svg viewBox="0 0 ${w} ${h}" style="height:${h*1.1}px" role="img" aria-label="${b} 串，每串 ${a} 顆">${N.slice(0,b).map(k=>{const x=w/2+(k-(b+1)/2)*48;return (an?`<g class="drop" ${lag(an,k)}>`:'<g>')+stick(x,a*28+52,a)+'</g>'+(lab?`<text ${an?`class="grow" ${lag(an,k)}`:''} x="${x}" y="${h-6}" text-anchor="middle" font-size="22" fill="currentColor">${a*k}</text>`:'')}).join('')}</svg>`};
 
 const E={a:3,b:4};
-const explore=()=>{const{a,b}=E;
+// n：目前算到第幾串；pop：要掉下來的那一串
+let calc;
+const explore=(n=E.b,pop=0)=>{const{a,b}=E;clearTimeout(calc);
  $('stand').innerHTML=`<path d="M14 50H466V360H14Z" fill="light-dark(#fff3d6,#2b1a1c)"/><path d="M14 50h14v320h-14zM452 50h14v320h-14z" fill="#9a5a2c"/>`+
- N.slice(0,b).map(k=>stick(240+(k-(b+1)/2)*46,362,a)).join('')+
+ N.slice(0,n).map(k=>`<g class="${k==pop?'drop':''}">${stick(240+(k-(b+1)/2)*46,362,a)}</g>`).join('')+
  `<path d="M0 350H480V430H0Z" fill="#9a5a2c"/><path d="M0 350H480V362H0Z" fill="#c98f4e"/>`+
- N.slice(0,b).map(k=>`<text x="${240+(k-(b+1)/2)*46}" y="405" text-anchor="middle" font-size="27" fill="#fff">${a*k}</text>`).join('')+
+ N.slice(0,n).map(k=>`<text class="${k==pop?'grow':''}" x="${240+(k-(b+1)/2)*46}" y="405" text-anchor="middle" font-size="27" fill="#fff">${a*k}</text>`).join('')+
  N.concat(10).map((k,i)=>`<path d="M${i*48} 0h48v40a24 20 0 0 1-48 0z" fill="${i%2?'#fff':'#d6202f'}"/>`).join('')+`<path d="M0 0H480V9H0Z" fill="#9c1020"/>`;
  $('stand').setAttribute('aria-label',`糖葫蘆攤上有 ${b} 串，每串 ${a} 顆`);
  $('av').textContent=a;$('bv').textContent=b;
  $('a-').disabled=a<2;$('a+').disabled=a>8;$('b-').disabled=b<2;$('b+').disabled=b>8;
- $('eq').textContent=`${a} × ${b} = ${a*b}`;
- $('add').textContent=b>1?`就是 ${Array(b).fill(a).join(' + ')}`:`只有一串，就是 ${a} 顆`;
- $('rhyme').textContent='口訣：'+rhyme(a,b)};
-for(const k of['a','b'])for(const[s,d]of[['-',-1],['+',1]])$(k+s).onclick=()=>{E[k]=Math.min(9,Math.max(1,E[k]+d));explore()};
+ $('eq').textContent=`${a} × ${n} = ${a*n}`;
+ $('add').textContent=n>1?`就是 ${Array(n).fill(a).join(' + ')}`:`只有一串，就是 ${a} 顆`;
+ $('rhyme').textContent='口訣：'+rhyme(a,b);$('rhyme').style.visibility=n<b?'hidden':'';if(n==b)$('add').style.minHeight=''};
+const plink=k=>{if(!S.mute)try{const c=au();note(c,c.destination,PITCH[k],c.currentTime+.12,.5,.13)}catch{}};
+$('calc').onclick=()=>{explore();label($('add'));$('add').style.minHeight=$('add').offsetHeight+'px';const go=n=>{explore(n,n);plink(n);if(n<E.b)calc=setTimeout(go,900,n+1)};go(1)};
+for(const k of['a','b'])for(const[s,d]of[['-',-1],['+',1]])$(k+s).onclick=()=>{E[k]=Math.min(9,Math.max(1,E[k]+d));explore(E.b,k=='b'&&d>0?E.b:0)};
 $('hear').onclick=()=>speak([rhyme(E.a,E.b)]);
 
 $('awn').innerHTML=Array.from({length:12},(_,i)=>`<path d="M${i*20} 0h20v12a10 8 0 0 1-20 0z" fill="${i%2?'#fff':'#d6202f'}"/>`).join('');
@@ -440,11 +452,11 @@ const later=ms=>{clearTimeout(wait);wait=setTimeout(next,ms)};
 const missed=()=>{const t=`${G.a} × ${G.b} = ${G.a*G.b}`;if(!G.miss.includes(t))G.miss.push(t)};
 const answer=v=>{if(G.ok||G.dead.includes(v))return;const{a,b}=G,ok=v==a*b;ding(ok);
  if(!G.dead.length)mark(a,b,ok);
- if(ok){if(!G.dead.length)G.first++;G.ok=true;G.msg=G.dead.length?'算出來了！':['答對了！','好厲害！','謝謝小老闆！'][R(3)];later(G.mode=='fast'?450:1500)}
- else{G.dead.push(v);missed();if(G.mode=='fast'){G.ok=true;G.msg=`是 ${a*b} 喔`;later(1500)}else G.msg=`沒關係，${a} 個 ${a} 個數數看`}
+ if(ok){if(!G.dead.length)G.first++;G.ok=true;G.msg=G.dead.length?'算出來了！':['答對了！','好厲害！','謝謝小老闆！'][R(3)];G.an={t:Date.now(),s:300};later(G.mode=='fast'?450:Math.max(1900,b*300+1500))}
+ else{G.dead.push(v);missed();if(G.mode=='fast'){G.ok=true;G.msg=`是 ${a*b} 喔`;later(1500)}else{G.an={t:Date.now()+300,s:600};G.msg=`沒關係，${a} 個 ${a} 個數數看`}}
  game()};
 const check=()=>{if(G.ok)return;const{a,b,x,y}=G;
- if(x==a&&y==b){ding(true);G.ok=true;if(!G.dead.length)G.first++;G.msg='做對了，謝謝你！'}
+ if(x==a&&y==b){ding(true);G.ok=true;G.an={t:Date.now()+200,s:450};if(!G.dead.length)G.first++;G.msg='做對了，謝謝你！'}
  else{ding(false);G.dead.push(0);missed();G.msg=x==b&&y==a?`一共也是 ${a*b} 顆，但是我要每串 ${a} 顆喔`:x!=a?`每串要 ${a} 顆喔`:`我要 ${b} 串喔`}
  game()};
 const game=()=>{music();const busy=!!G.mode&&!G.over;$('nof').hidden=busy||!!DB.cur;$('chg').hidden=busy||!DB.cur;
@@ -457,10 +469,10 @@ const game=()=>{music();const busy=!!G.mode&&!G.over;$('nof').hidden=busy||!!DB.
  const m=ok&&!(fast&&G.dead.length)?'yes':G.dead.length?'no':'';
  const top=`<div class="top"><button class="plain" data-home>離開</button><div class="bar"><i id="lb" style="width:${fast?G.left/.6:G.i*10}%"></i></div><span id="left">${fast?G.left+' 秒':`第 ${G.i} 題`}</span><button class="plain" data-mute aria-pressed="${S.mute}">${S.mute?'開聲音':'關聲音'}</button></div>`;
  if(mode=='make'){g.innerHTML=top+`<div class="scene">${face(k,m)}<div class="bub"><p id="ask" tabindex="-1" style="font-size:26px;line-height:1.35">我要 ${b} 串，每串 ${a} 顆！</p><p class="fb" role="status">${G.msg}</p></div></div>
-  <div class="make"><div class="pic" style="margin:0">${sticks(G.x,G.y,ok)}</div><div>${ok?`<p class="eq">${a} × ${b} = ${a*b}</p><p>${rhyme(a,b)}</p><button class="btn" data-next id="go" style="margin-top:12px">${G.i<10?'下一位客人':'看成績'}</button>`:
+  <div class="make"><div class="pic" style="margin:0">${sticks(G.x,G.y,ok,ok&&G.an)}${ok?sum(a,b,G.an,a*b):''}</div><div>${ok?`<p class="eq">${a} × ${b} = ${a*b}</p><p>${rhyme(a,b)}</p><button class="btn" data-next id="go" style="margin-top:12px">${G.i<10?'下一位客人':'看成績'}</button>`:
   [['x','每串幾顆'],['y','有幾串']].map(([v,t])=>`<div class="step"><span>${t}</span><button data-s="${v}-" id="${v}-" aria-label="${t}，減一" ${G[v]<2?'disabled':''}>−</button><b>${G[v]}</b><button data-s="${v}+" id="${v}+" aria-label="${t}，加一" ${G[v]>8?'disabled':''}>+</button></div>`).join('')+`<button class="btn" data-check id="chk" style="width:100%">做好了</button>`}</div></div>`;return}
  g.innerHTML=top+`<div class="scene">${face(k,m)}<div class="bub">${fast?'':`<p>每串 ${a} 顆，買 ${b} 串，一共幾顆？</p>`}<p class="q" id="ask" tabindex="-1">${a} × ${b} = ${ok?a*b:'?'}</p><p class="fb" role="status">${G.msg}</p></div></div>
- <div class="opts">${G.opts.map(o=>`<button data-o="${o}" class="${ok&&o==a*b?'yes':G.dead.includes(o)?'no':''}">${o}</button>`).join('')}</div>${!fast&&G.dead.length?`<div class="pic">${sticks(a,b)}</div>`:fast?`<p style="margin-top:18px">答對 ${G.first} 題</p>`:''}`};
+ <div class="opts">${G.opts.map(o=>`<button data-o="${o}" class="${ok&&o==a*b?'yes':G.dead.includes(o)?'no':''}">${o}</button>`).join('')}</div>${!fast&&(ok||G.dead.length)?`<div class="pic">${sticks(a,b,true,G.an)}${sum(a,b,G.an,ok?a*b:'?')}</div>`:fast?`<p style="margin-top:18px">答對 ${G.first} 題</p>`:''}`};
 g.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,id=t.id;
  if(d.n){const n=+d.n;S.sel=S.sel.includes(n)?S.sel.filter(x=>x!=n):[...S.sel,n];if(!S.sel.length)S.sel=[n];save();game();g.querySelector(`[data-n="${n}"]`).focus()}
  else if(d.set){S.sel=d.set.split(',').map(Number);save();game()}
